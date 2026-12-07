@@ -95,6 +95,7 @@ def run_reward_interface(
     # never at module import time.
     import pygame
     from gpiozero import OutputDevice
+    from gpiozero.pins.lgpio import LGPIOFactory
 
     relay = None
     try:
@@ -105,8 +106,9 @@ def run_reward_interface(
         test.draw(screen)
         pygame.display.flip()
         clock = pygame.time.Clock()
+        pin_factory = LGPIOFactory(chip=15)
 
-        relay = OutputDevice(relay_pin, active_high=False, initial_value=False)
+        relay = OutputDevice(relay_pin, active_high=False, initial_value=False, pin_factory=pin_factory)
         cycle = RewardCycle(relay, test, settings)
         accept_touches = True
         pending_test_name = None
@@ -241,5 +243,6 @@ def run_reward_interface(
                     relay.off()
                 finally:
                     relay.close()
+                    pin_factory.close()
         finally:
             pygame.quit()
